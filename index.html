@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 偵探社｜AI 會說謊嗎？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8EE;
+    --pink:#FF8FA8; --pink-deep:#FF6B93;
+    --sky:#5EC4E8; --sky-deep:#3AAAD1;
+    --yellow:#FFC94D; --yellow-deep:#E8A800;
+    --green:#66C08B; --green-deep:#4CAA72;
+    --purple:#B99CE8; --purple-deep:#9A72D6;
+    --red:#FF6B6B; --red-deep:#E85454;
+    --ink:#2E2A3B; --ink-soft:#6E6885;
+    --card:#FFFFFF;
+    --shadow: 0 10px 0 rgba(46,42,59,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 15%, #FFEFD1 0%, transparent 45%),
+      radial-gradient(circle at 88% 20%, #D8F3FF 0%, transparent 40%),
+      radial-gradient(circle at 20% 90%, #FFE1EB 0%, transparent 45%),
+      var(--cream);
+    font-family:'Nunito', sans-serif;
+    color:var(--ink);
+    display:flex; justify-content:center;
+    padding:24px 14px 60px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage{width:100%; max-width:600px;}
+  header{text-align:center; margin-bottom:14px;}
+  .brand{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--card); padding:8px 18px 8px 10px; border-radius:999px;
+    box-shadow:var(--shadow); border:3px solid var(--ink);
+  }
+  .brand .badge{
+    width:34px;height:34px;border-radius:50%; background:var(--yellow);
+    display:flex;align-items:center;justify-content:center; font-size:18px; border:3px solid var(--ink);
+  }
+  .brand span{font-family:'Baloo 2', sans-serif; font-weight:800; font-size:16px;}
+  h1{font-family:'Baloo 2', sans-serif; font-size:clamp(21px,6vw,28px); margin:14px 0 4px; font-weight:800; text-align:center;}
+  .subtitle{color:var(--ink-soft); font-size:13.5px; font-weight:600; text-align:center;}
+
+  .pipeline{display:flex; justify-content:center; gap:5px; margin:18px 0 8px; flex-wrap:wrap;}
+  .pipe-step{
+    display:flex; align-items:center; gap:4px; background:var(--card); border:3px solid var(--ink);
+    border-radius:999px; padding:5px 10px; font-family:'Baloo 2', sans-serif; font-weight:700; font-size:11px;
+    color:var(--ink-soft); opacity:.5; transition:all .3s ease;
+  }
+  .pipe-step.active{opacity:1; background:var(--yellow); transform:scale(1.05);}
+  .pipe-step.done{opacity:1; background:var(--green); color:#fff;}
+
+  .mascot-row{display:flex; justify-content:center; margin:14px 0 6px;}
+  #mascot{width:78px;height:78px; transition:transform .35s cubic-bezier(.68,-0.4,.27,1.55);}
+  .bubble{
+    max-width:420px; margin:0 auto 4px; background:var(--card); border:3px solid var(--ink);
+    border-radius:18px; padding:10px 16px; font-weight:700; font-size:13px; text-align:center;
+    min-height:20px; box-shadow:var(--shadow);
+  }
+
+  .panel{
+    background:var(--card); border:4px solid var(--ink); border-radius:26px;
+    padding:22px 20px; margin-top:16px; box-shadow:var(--shadow);
+  }
+  .hidden{display:none !important;}
+
+  .cta-btn{
+    display:block; margin:20px auto 0; font-family:'Baloo 2', sans-serif; font-weight:800;
+    font-size:15px; background:var(--yellow); border:4px solid var(--ink); border-radius:18px;
+    padding:13px 28px; cursor:pointer; box-shadow:0 6px 0 rgba(46,42,59,0.18);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .cta-btn:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(46,42,59,0.18);}
+  .cta-btn:disabled{opacity:.4; cursor:default;}
+  .cta-btn.small{font-size:12.5px; padding:9px 18px; margin:8px auto 0;}
+  .btn-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+
+  .step-title{font-family:'Baloo 2', sans-serif; font-weight:800; font-size:16px; text-align:center; margin-bottom:4px;}
+  .step-desc{text-align:center; font-size:12px; color:var(--ink-soft); font-weight:600; margin:0 0 14px;}
+
+  .example-box{
+    background:var(--cream); border:3px solid var(--ink); border-radius:16px; padding:12px 14px;
+    font-size:12.5px; font-weight:600; line-height:1.7; margin:12px 0;
+  }
+  .why-ai-box{
+    margin-top:10px; background:var(--cream); border:3px dashed var(--ink); border-radius:16px;
+    padding:12px 14px; font-size:12.5px; font-weight:600; color:var(--ink-soft); line-height:1.6;
+  }
+  .why-ai-box b{color:var(--ink);}
+
+  .acv-row{display:flex; flex-direction:column; gap:10px; margin:14px 0;}
+  .acv-item{
+    display:flex; align-items:center; gap:12px; background:var(--cream); border:3px solid var(--ink);
+    border-radius:16px; padding:10px 14px;
+  }
+  .acv-item .ic{
+    width:40px;height:40px;border-radius:50%; display:flex;align-items:center;justify-content:center;
+    font-size:18px; border:3px solid var(--ink); flex-shrink:0; color:#fff; font-family:'Baloo 2', sans-serif; font-weight:800;
+  }
+  .acv-item:nth-child(1) .ic{background:var(--sky-deep);}
+  .acv-item:nth-child(2) .ic{background:var(--yellow-deep);}
+  .acv-item:nth-child(3) .ic{background:var(--green-deep);}
+  .acv-item b{font-family:'Baloo 2', sans-serif; font-size:14px;}
+  .acv-item p{margin:2px 0 0; font-size:12.5px; color:var(--ink-soft); font-weight:600;}
+
+  /* case progress */
+  .case-progress{display:flex; justify-content:center; gap:6px; margin:0 0 14px; flex-wrap:wrap;}
+  .dot{width:11px;height:11px;border-radius:50%; background:#EDE7F5; border:2px solid var(--ink); transition:transform .2s ease;}
+  .dot.done{background:var(--pink);}
+  .dot.current{transform:scale(1.35);}
+
+  .case-header{
+    display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:10px;
+  }
+  .case-header .c-emoji{font-size:32px;}
+  .case-header .c-title{font-family:'Baloo 2', sans-serif; font-weight:800; font-size:15px;}
+
+  .ai-answer-box{
+    background:var(--cream); border:3px solid var(--ink); border-radius:16px; padding:6px; margin-bottom:14px;
+  }
+  .sentence-row{
+    display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border-bottom:2px dashed #ddd;
+  }
+  .sentence-row:last-child{border-bottom:none;}
+  .sentence-row .s-text{flex:1; font-size:12.5px; font-weight:600; line-height:1.5; padding-top:5px;}
+  .tag-btns{display:flex; gap:5px; flex-shrink:0;}
+  .tag-btn{
+    font-size:10.5px; font-weight:800; font-family:'Baloo 2', sans-serif; padding:6px 8px; border-radius:10px;
+    border:2.5px solid var(--ink); background:#fff; cursor:pointer;
+  }
+  .tag-btn.fact.active{background:var(--green);}
+  .tag-btn.mistake.active{background:var(--red);}
+  .sentence-row.revealed .s-text{}
+  .verdict-note{
+    font-size:11px; font-weight:600; color:var(--ink-soft); margin-top:4px; line-height:1.5; padding:6px 8px 0;
+    display:none;
+  }
+  .sentence-row.revealed .verdict-note{display:block;}
+  .verdict-icon{font-weight:800; margin-right:3px;}
+
+  .case-score{text-align:center; font-family:'Baloo 2', sans-serif; font-weight:700; font-size:13px; color:var(--ink-soft); margin-bottom:8px;}
+
+  /* ACV quiz */
+  .mini-quiz{
+    background:var(--cream); border:3px solid var(--ink); border-radius:16px; padding:14px; margin:14px 0;
+  }
+  .mini-quiz .q-text{font-family:'Baloo 2', sans-serif; font-weight:800; font-size:13.5px; margin-bottom:10px; text-align:center;}
+  .quiz-opts{display:flex; flex-direction:column; gap:8px;}
+  .quiz-opt{
+    background:#fff; border:3px solid var(--ink); border-radius:12px; padding:9px 12px; font-size:12.5px;
+    font-weight:700; cursor:pointer;
+  }
+  .quiz-opt.correct{background:var(--green);}
+  .quiz-opt.wrong{background:var(--red); opacity:.7;}
+  .quiz-feedback{text-align:center; font-size:12px; font-weight:600; color:var(--ink-soft); margin-top:10px; min-height:18px;}
+
+  /* report */
+  .field label{font-family:'Baloo 2', sans-serif; font-weight:800; font-size:13px; display:block; margin:12px 0 6px;}
+  select.text-input, textarea.text-input, input.text-input{
+    width:100%; border:3px solid var(--ink); border-radius:14px; padding:9px 12px; font-size:13px;
+    font-weight:600; font-family:'Nunito',sans-serif; color:var(--ink); resize:vertical; background:#fff;
+  }
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .chip{
+    font-size:12px; font-weight:700; padding:7px 11px; border-radius:12px; border:3px solid var(--ink);
+    background:#fff; cursor:pointer;
+  }
+  .chip.selected{background:var(--sky);}
+
+  /* report card */
+  .report-card{
+    max-width:420px; margin:0 auto; border:5px solid var(--ink); border-radius:24px; padding:18px;
+    background:linear-gradient(170deg, #fff, var(--cream)); box-shadow:0 10px 0 rgba(46,42,59,0.15);
+  }
+  .report-card .rc-head{text-align:center; margin-bottom:12px;}
+  .report-card .rc-head .badge-icon{font-size:40px;}
+  .report-card .rc-head .rc-title{font-family:'Baloo 2', sans-serif; font-weight:800; font-size:17px;}
+  .report-section{background:#fff; border:3px solid var(--ink); border-radius:14px; padding:10px 12px; margin-bottom:10px;}
+  .report-section .rs-title{font-family:'Baloo 2', sans-serif; font-weight:800; font-size:12px; margin-bottom:4px;}
+  .report-section .rs-body{font-size:12px; font-weight:600; line-height:1.6; color:var(--ink);}
+
+  footer{text-align:center; margin-top:26px; font-size:12px; color:var(--ink-soft); font-weight:600;}
+
+  @media print{
+    body{padding:0; background:#fff;}
+    header, .mascot-row, .bubble, footer, .btn-row, .pipeline{display:none !important;}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none !important; animation:none !important;}}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <header>
+    <div class="brand">
+      <div class="badge">🕵️</div>
+      <span>AI 偵探社</span>
+    </div>
+    <h1>AI 會說謊嗎？</h1>
+    <div class="subtitle">找出 AI 回答裡的真話與破綻</div>
+  </header>
+
+  <div class="pipeline" id="pipeline">
+    <div class="pipe-step" data-p="0">🔎 找破綻</div>
+    <div class="pipe-step" data-p="1">🧭 ASK-CHECK-VERIFY</div>
+    <div class="pipe-step" data-p="2">📋 偵探報告</div>
+  </div>
+
+  <div class="mascot-row">
+    <svg id="mascot" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="90" rx="26" ry="6" fill="#00000012"/>
+      <rect x="30" y="34" width="40" height="34" rx="12" fill="#FFC94D" stroke="#2E2A3B" stroke-width="4"/>
+      <circle cx="50" cy="20" r="18" fill="#FFFFFF" stroke="#2E2A3B" stroke-width="4"/>
+      <circle cx="43" cy="19" r="3.4" fill="#2E2A3B" id="eyeL"/>
+      <circle cx="57" cy="19" r="3.4" fill="#2E2A3B" id="eyeR"/>
+      <path d="M43 27 Q50 32 57 27" stroke="#2E2A3B" stroke-width="3" fill="none" stroke-linecap="round" id="mouth"/>
+      <rect x="47" y="2" width="6" height="10" rx="3" fill="#2E2A3B"/>
+      <circle cx="50" cy="3" r="4" fill="#FF6B93" stroke="#2E2A3B" stroke-width="2.5"/>
+      <rect x="16" y="42" width="14" height="9" rx="4" fill="#5EC4E8" stroke="#2E2A3B" stroke-width="3.5"/>
+      <rect x="70" y="42" width="14" height="9" rx="4" fill="#5EC4E8" stroke="#2E2A3B" stroke-width="3.5"/>
+    </svg>
+  </div>
+  <div class="bubble" id="bubble">歡迎來到 AI 偵探社！今天我們要抓出 AI 回答裡的錯誤 🔍</div>
+
+  <!-- PHASE 0: INTRO -->
+  <div class="panel" id="phase-intro">
+    <div class="example-box">
+      🗨️ <b>AI 回答：</b>「台灣最高的山是玉山，海拔約3,952公尺。玉山也是東亞地區最高的山峰……」<br><br>
+      這段話聽起來很專業、很有自信，但裡面其實藏了一個錯誤！這種「AI 講得很像真的，但其實是錯的」現象，就叫做 <b>AI Hallucination（AI 幻覺）</b>。
+    </div>
+    <div class="why-ai-box">
+      💡 <b>為什麼 AI 會這樣？這也是為什麼要理解 AI 的原因！</b><br>
+      AI 不是在「查資料庫」找答案，而是根據學過的大量文字，去預測「接下來最可能出現的字」。所以它講話會很流暢、很有自信，但有時候拼湊出來的內容其實是錯的——AI 自己也不知道自己說錯了。這就是為什麼我們要學會自己查證，不能完全相信 AI 說的每一句話。
+    </div>
+    <button class="cta-btn" id="btn-start">🔍 開始辦案</button>
+  </div>
+
+  <!-- PHASE 1: CASE FILES -->
+  <div class="panel hidden" id="phase-cases">
+    <div class="case-progress" id="case-progress"></div>
+    <div class="case-header">
+      <span class="c-emoji" id="case-emoji">⛰️</span>
+      <span class="c-title" id="case-title">案件一：台灣最高的山</span>
+    </div>
+    <div class="ai-answer-box" id="ai-answer-box"></div>
+    <div class="case-score" id="case-score"></div>
+    <button class="cta-btn" id="btn-check-case">✅ 檢查我的判斷</button>
+    <button class="cta-btn hidden" id="btn-next-case">下一個案件 →</button>
+  </div>
+
+  <!-- PHASE 2: ASK CHECK VERIFY -->
+  <div class="panel hidden" id="phase-acv">
+    <div class="step-title">🧭 偵探三步驟</div>
+    <div class="step-desc">下次遇到 AI 的回答，記得用這三步驟來查證</div>
+    <div class="acv-row">
+      <div class="acv-item"><div class="ic">ASK</div><div><b>ASK 提問</b><p>清楚地問 AI 問題，仔細看它怎麼回答。</p></div></div>
+      <div class="acv-item"><div class="ic">CHK</div><div><b>CHECK 檢查</b><p>挑出裡面「聽起來很專業但你不確定」的地方。</p></div></div>
+      <div class="acv-item"><div class="ic">VFY</div><div><b>VERIFY 查證</b><p>去可靠的地方核對，像是課本、老師、字典、政府網站。</p></div></div>
+    </div>
+    <div class="mini-quiz">
+      <div class="q-text">小測驗：如果 AI 說了一個你從來沒聽過的數字，你應該怎麼做？</div>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+    </div>
+    <button class="cta-btn hidden" id="btn-to-report">📋 撰寫我的偵探報告</button>
+  </div>
+
+  <!-- PHASE 3: DETECTIVE REPORT -->
+  <div class="panel hidden" id="phase-report-form">
+    <div class="step-title">📋 AI Detective Report</div>
+    <div class="step-desc">選一個案件，寫出你的偵探報告</div>
+    <div class="field">
+      <label>選擇案件</label>
+      <select class="text-input" id="select-case"></select>
+    </div>
+    <div class="field">
+      <label>1️⃣ AI 說了什麼？</label>
+      <textarea class="text-input" id="rep-said"></textarea>
+    </div>
+    <div class="field">
+      <label>2️⃣ 哪裡可能錯？</label>
+      <textarea class="text-input" id="rep-wrong"></textarea>
+    </div>
+    <div class="field">
+      <label>3️⃣ 我會去哪裡查？</label>
+      <div class="chip-row" id="chips-checkwhere"></div>
+    </div>
+    <div class="field">
+      <label>4️⃣ 正確答案是什麼？</label>
+      <textarea class="text-input" id="rep-correct"></textarea>
+    </div>
+    <button class="cta-btn" id="btn-finish-report">✅ 完成報告</button>
+  </div>
+
+  <!-- PHASE 4: FINAL REPORT -->
+  <div class="panel hidden" id="phase-report-final">
+    <div class="step-title">🏆 我的 AI Detective Report</div>
+    <div class="report-card" id="report-card"></div>
+    <div class="btn-row">
+      <button class="cta-btn small" id="btn-print">🖨️ 列印我的報告</button>
+      <button class="cta-btn small" id="btn-restart">🔁 辦下一個案件</button>
+    </div>
+  </div>
+
+  <footer>小提醒：AI 是很好的助手，但不是萬能字典——重要的事情，一定要再三查證！</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const CASES = [
+  {
+    id:"yushan", emoji:"⛰️", title:"案件一：台灣最高的山",
+    sentences:[
+      {text:"玉山海拔大約3,952公尺，是台灣最高的山。", isFact:true, explain:"正確！玉山的官方測量高度就是3,952公尺左右。"},
+      {text:"玉山是東亞地區最高的山峰。", isFact:false, explain:"錯誤！東亞（包含中國）有比玉山更高的山，玉山其實只是台灣最高峰，不是整個東亞最高。"},
+      {text:"日治時期，玉山曾經被稱為「新高山」。", isFact:true, explain:"正確！因為玉山比日本的富士山還高，日治時期曾改名為新高山。"},
+      {text:"台灣的「百岳」總共有超過200座山。", isFact:false, explain:"錯誤！「百岳」顧名思義就是100座名山，不是超過200座。"},
+    ]
+  },
+  {
+    id:"penguin", emoji:"🐧", title:"案件二：企鵝知多少",
+    sentences:[
+      {text:"企鵝是鳥類，但牠們不會飛。", isFact:true, explain:"正確！企鵝的翅膀演化成適合游泳的鰭狀，沒辦法飛行。"},
+      {text:"企鵝在水中游泳的速度可以超過每小時100公里。", isFact:false, explain:"錯誤！企鵝游泳最快大約只有每小時35公里左右，遠遠不到100公里。"},
+      {text:"皇帝企鵝的爸爸會負責孵蛋。", isFact:true, explain:"正確！皇帝企鵝爸爸會把蛋放在腳上孵好幾個星期。"},
+      {text:"所有企鵝都生活在冰天雪地的南極。", isFact:false, explain:"錯誤！有些企鵝，像加拉巴哥企鵝，其實住在接近赤道、天氣溫暖的地方。"},
+    ]
+  },
+  {
+    id:"moon", emoji:"🌕", title:"案件三：關於月球",
+    sentences:[
+      {text:"月球是地球唯一的天然衛星。", isFact:true, explain:"正確！月球確實是地球唯一的天然衛星。"},
+      {text:"月球會自己發光，非常明亮。", isFact:false, explain:"錯誤！月亮本身不會發光，我們看到的月光其實是月球反射太陽光。"},
+      {text:"月球和地球的平均距離大約是384,400公里。", isFact:true, explain:"正確！這是科學家實際測量出來的平均距離。"},
+      {text:"人類第一次登陸月球是在1969年。", isFact:true, explain:"正確！阿波羅11號在1969年成功登陸月球。"},
+    ]
+  },
+  {
+    id:"dino", emoji:"🦖", title:"案件四：恐龍世界",
+    sentences:[
+      {text:"暴龍是恐龍時代很兇猛的肉食性恐龍。", isFact:true, explain:"正確！暴龍是著名的大型肉食恐龍。"},
+      {text:"所有的恐龍都生活在同一個時期，彼此都見過面。", isFact:false, explain:"錯誤！恐龍存在的時間長達約1億6千萬年，很多恐龍其實相差幾千萬年，根本沒有見過面。"},
+      {text:"科學家主要是靠化石來研究恐龍的樣子和生活方式。", isFact:true, explain:"正確！化石是我們認識恐龍最主要的證據。"},
+      {text:"暴龍的前肢非常長，可以用來抓取獵物。", isFact:false, explain:"錯誤！暴龍的前肢其實出了名的短小，短到連自己的嘴巴都摸不到，跟「長長的前肢」完全相反。"},
+    ]
+  },
+];
+
+const CHECKWHERE_OPTIONS = ["📚 課本／百科全書","🧑‍🏫 問老師或家長","🌐 政府或機構官網","🔎 多找幾個可靠來源比對","📖 圖書館的書"];
+
+let caseIdx = 0;
+let caseAnswers = {}; // caseId -> array of {picked: 'fact'|'mistake'|null}
+let checkedResults = {}; // caseId -> revealed bool
+let checkWherePicks = [];
+
+function setMascot(state){
+  const mouth = $('mouth'), mascot = $('mascot');
+  if(state==='happy'){ mouth.setAttribute('d','M43 26 Q50 34 57 26'); mascot.style.transform='rotate(-6deg) scale(1.06)'; }
+  else if(state==='oops'){ mouth.setAttribute('d','M43 30 Q50 24 57 30'); mascot.style.transform='rotate(6deg) scale(0.96)'; }
+  else { mouth.setAttribute('d','M43 27 Q50 32 57 27'); mascot.style.transform='rotate(0deg) scale(1)'; }
+}
+
+function showPhase(id){
+  ['phase-intro','phase-cases','phase-acv','phase-report-form','phase-report-final'].forEach(p=>{
+    $(p).classList.toggle('hidden', p!==id);
+  });
+}
+function setPipeline(activeIdx){
+  document.querySelectorAll('.pipe-step').forEach(el=>{
+    const p = parseInt(el.dataset.p);
+    el.classList.toggle('active', p===activeIdx);
+    el.classList.toggle('done', p < activeIdx);
+  });
+}
+
+// ---- INTRO -> CASES ----
+$('btn-start').addEventListener('click', ()=>{
+  showPhase('phase-cases');
+  setPipeline(0);
+  $('bubble').textContent = '仔細看每一句話，判斷它是事實還是錯誤！';
+  buildCaseProgress();
+  caseIdx = 0;
+  loadCase();
+});
+
+function buildCaseProgress(){
+  const el = $('case-progress');
+  el.innerHTML = '';
+  CASES.forEach((_, i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.id = 'cdot-'+i;
+    el.appendChild(d);
+  });
+}
+function updateCaseProgress(){
+  CASES.forEach((_, i)=>{
+    const d = $('cdot-'+i);
+    d.classList.toggle('current', i===caseIdx);
+    d.classList.toggle('done', i<caseIdx);
+  });
+}
+
+function loadCase(){
+  if(caseIdx >= CASES.length){
+    showPhase('phase-acv');
+    setPipeline(1);
+    $('bubble').textContent = '辦得很好！現在學一下偵探的查證心法。';
+    renderQuiz();
+    return;
+  }
+  updateCaseProgress();
+  const c = CASES[caseIdx];
+  $('case-emoji').textContent = c.emoji;
+  $('case-title').textContent = c.title;
+
+  if(!caseAnswers[c.id]) caseAnswers[c.id] = c.sentences.map(()=>null);
+  checkedResults[c.id] = false;
+
+  renderCaseSentences(c);
+  $('case-score').textContent = '';
+  $('btn-check-case').classList.remove('hidden');
+  $('btn-check-case').disabled = false;
+  $('btn-next-case').classList.add('hidden');
+}
+
+function renderCaseSentences(c){
+  const box = $('ai-answer-box');
+  box.innerHTML = '';
+  c.sentences.forEach((s, i)=>{
+    const row = document.createElement('div');
+    row.className = 'sentence-row';
+    row.id = `srow-${c.id}-${i}`;
+    row.innerHTML = `
+      <div class="s-text">
+        ${s.text}
+        <div class="verdict-note"></div>
+      </div>
+      <div class="tag-btns">
+        <div class="tag-btn fact" data-v="fact">✅Fact</div>
+        <div class="tag-btn mistake" data-v="mistake">❌Mistake</div>
+      </div>
+    `;
+    row.querySelectorAll('.tag-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(checkedResults[c.id]) return;
+        caseAnswers[c.id][i] = btn.dataset.v;
+        row.querySelectorAll('.tag-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+    box.appendChild(row);
+  });
+}
+
+$('btn-check-case').addEventListener('click', ()=>{
+  const c = CASES[caseIdx];
+  const answers = caseAnswers[c.id];
+  let correctCount = 0;
+  c.sentences.forEach((s, i)=>{
+    const picked = answers[i];
+    const correctVal = s.isFact ? 'fact' : 'mistake';
+    const isCorrect = picked === correctVal;
+    if(isCorrect) correctCount++;
+    const row = $(`srow-${c.id}-${i}`);
+    row.classList.add('revealed');
+    const note = row.querySelector('.verdict-note');
+    note.innerHTML = `<span class="verdict-icon">${isCorrect ? '✅' : (picked ? '❌' : '⚪')}</span>${s.explain}`;
+  });
+  checkedResults[c.id] = true;
+  $('case-score').textContent = `這個案件你答對了 ${correctCount} / ${c.sentences.length} 句`;
+  setMascot(correctCount === c.sentences.length ? 'happy' : 'neutral');
+  $('btn-check-case').classList.add('hidden');
+  $('btn-next-case').classList.remove('hidden');
+});
+
+$('btn-next-case').addEventListener('click', ()=>{
+  caseIdx++;
+  loadCase();
+});
+
+// ---- ACV quiz ----
+const QUIZ_OPTIONS = [
+  {text:"直接相信 AI，因為它講得很有自信", correct:false},
+  {text:"直接不理它，AI 講的都不能信", correct:false},
+  {text:"去可靠的地方查證一下，再決定要不要相信", correct:true},
+];
+function renderQuiz(){
+  const wrap = $('quiz-opts');
+  wrap.innerHTML = '';
+  QUIZ_OPTIONS.forEach(opt=>{
+    const el = document.createElement('div');
+    el.className = 'quiz-opt';
+    el.textContent = opt.text;
+    el.addEventListener('click', ()=>{
+      document.querySelectorAll('.quiz-opt').forEach(o=>o.style.pointerEvents='none');
+      if(opt.correct){
+        el.classList.add('correct');
+        $('quiz-feedback').textContent = '答對了！查證後再相信，才是聰明偵探的做法 🕵️';
+        setMascot('happy');
+      } else {
+        el.classList.add('wrong');
+        QUIZ_OPTIONS.forEach((o,idx)=>{
+          if(o.correct) wrap.children[idx].classList.add('correct');
+        });
+        $('quiz-feedback').textContent = '再想想～最好的做法是「先查證再相信」，正確答案已經標成綠色囉！';
+        setMascot('oops');
+      }
+      $('btn-to-report').classList.remove('hidden');
+    });
+    wrap.appendChild(el);
+  });
+}
+
+// ---- ACV -> REPORT ----
+$('btn-to-report').addEventListener('click', ()=>{
+  showPhase('phase-report-form');
+  setPipeline(2);
+  $('bubble').textContent = '選一個案件，寫出完整的偵探報告吧！';
+  populateCaseSelect();
+});
+
+function populateCaseSelect(){
+  const sel = $('select-case');
+  sel.innerHTML = '';
+  CASES.forEach(c=>{
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.emoji} ${c.title}`;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener('change', fillReportFromCase);
+  renderCheckWhereChips();
+  fillReportFromCase();
+}
+
+function fillReportFromCase(){
+  const c = CASES.find(x=>x.id===$('select-case').value);
+  const fullAnswer = c.sentences.map(s=>s.text).join(' ');
+  const mistakes = c.sentences.filter(s=>!s.isFact).map(s=>`「${s.text}」`).join('、');
+  const corrects = c.sentences.filter(s=>!s.isFact).map(s=>s.explain).join(' ');
+  $('rep-said').value = fullAnswer;
+  $('rep-wrong').value = mistakes;
+  $('rep-correct').value = corrects;
+}
+
+function renderCheckWhereChips(){
+  const row = $('chips-checkwhere');
+  row.innerHTML = '';
+  CHECKWHERE_OPTIONS.forEach(opt=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (checkWherePicks.includes(opt) ? ' selected' : '');
+    chip.textContent = opt;
+    chip.addEventListener('click', ()=>{
+      const idx = checkWherePicks.indexOf(opt);
+      if(idx>=0) checkWherePicks.splice(idx,1);
+      else checkWherePicks.push(opt);
+      renderCheckWhereChips();
+    });
+    row.appendChild(chip);
+  });
+}
+
+$('btn-finish-report').addEventListener('click', ()=>{
+  showPhase('phase-report-final');
+  $('bubble').textContent = '報告完成！你是一位很棒的 AI 偵探 🎉';
+  setMascot('happy');
+  renderFinalReport();
+});
+
+function renderFinalReport(){
+  const c = CASES.find(x=>x.id===$('select-case').value);
+  const card = $('report-card');
+  card.innerHTML = `
+    <div class="rc-head">
+      <div class="badge-icon">🕵️</div>
+      <div class="rc-title">AI Detective Report</div>
+      <div style="font-size:11px; color:var(--ink-soft); font-weight:600;">${c.emoji} ${c.title}</div>
+    </div>
+    <div class="report-section">
+      <div class="rs-title">1️⃣ AI 說了什麼？</div>
+      <div class="rs-body">${escapeHtml($('rep-said').value)}</div>
+    </div>
+    <div class="report-section">
+      <div class="rs-title">2️⃣ 哪裡可能錯？</div>
+      <div class="rs-body">${escapeHtml($('rep-wrong').value)}</div>
+    </div>
+    <div class="report-section">
+      <div class="rs-title">3️⃣ 我會去哪裡查？</div>
+      <div class="rs-body">${escapeHtml(checkWherePicks.join('、') || '（未選擇）')}</div>
+    </div>
+    <div class="report-section">
+      <div class="rs-title">4️⃣ 正確答案是什麼？</div>
+      <div class="rs-body">${escapeHtml($('rep-correct').value)}</div>
+    </div>
+  `;
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+$('btn-print').addEventListener('click', ()=>window.print());
+
+$('btn-restart').addEventListener('click', ()=>{
+  caseIdx = 0; caseAnswers = {}; checkedResults = {}; checkWherePicks = [];
+  showPhase('phase-intro');
+  setPipeline(-1);
+  $('bubble').textContent = '歡迎來到 AI 偵探社！今天我們要抓出 AI 回答裡的錯誤 🔍';
+  setMascot('neutral');
+});
+
+setPipeline(-1);
+</script>
+</body>
+</html>
